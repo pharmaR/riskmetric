@@ -46,3 +46,18 @@ test_that("assess returns the correct classes", {
     c("pkg_metric_has_examples", "pkg_metric", "integer"))
 })
 
+test_that("assess_r_cmd_check preserves inst/doc on pkg_source refs", {
+  tmp <- withr::local_tempdir()
+  file.copy(test_path("test_packages", "pkgsourcegood"), tmp, recursive = TRUE)
+  pkg_dir <- file.path(tmp, "pkgsourcegood")
+  doc_dir <- file.path(pkg_dir, "inst", "doc")
+  dir.create(doc_dir, recursive = TRUE)
+  writeLines("<html></html>", file.path(doc_dir, "index.html"))
+
+  ref <- pkg_ref(pkg_dir, source = "pkg_source")
+  assess_r_cmd_check(ref)
+
+  expect_true(dir.exists(doc_dir))
+  expect_true(file.exists(file.path(doc_dir, "index.html")))
+})
+
